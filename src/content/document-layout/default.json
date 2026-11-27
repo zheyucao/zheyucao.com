@@ -35,6 +35,15 @@
       "visible": true
     },
     {
+      "id": "publications",
+      "type": "entries",
+      "column": "main",
+      "sourcePrefix": "publications",
+      "title": "Publications",
+      "variant": "default",
+      "visible": true
+    },
+    {
       "id": "projects",
       "type": "entries",
       "column": "main",

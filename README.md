@@ -38,6 +38,7 @@ To update copy or data, edit the relevant entry in `src/content/`.
 - **Homepage sections**: Edit/add files in `src/content/homepage-sections/` and control order/visibility via frontmatter.
 - **Projects/Timeline/Contact/Resume content**: Add or edit entries under each collection folder in `src/content/`.
 - **Publications**: Add papers as Timeline entries with `category: "Publications"`; category tabs are generated automatically. Set `isHighlight: true` and `highlightSummary` to include a paper among homepage highlight candidates. The homepage currently shows the four latest highlights, configured by `limit` in `src/content/homepage-sections/highlights.mdx`. Use the online publication month for the event date and the journal's issue year in the citation.
+- **Résumé publications**: Add citation entries under `src/content/resume/publications/`; the résumé layout renders them in a Publications section before Projects. The Chinese PDF download is hosted separately at `assets.zheyucao.com` and is not generated from these entries.
 - **Résumé layout**: Reorder sections, move between main/sidebar, or remap sources in `src/content/document-layout/default.json`.
 - **Page metadata & actions**: Edit `src/content/page-metadata/*.mdx` (`actions[].variant` supports `default`, `primary`, `subtle`).
 - **Navigation**: Edit `src/config.ts` for menu items/site metadata.
