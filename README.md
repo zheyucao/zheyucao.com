@@ -22,6 +22,7 @@ Source code for zheyucao.com, built with Astro. Content lives in collections (MD
 - **Résumé**: Collection-driven resume using generic section templates.
 - **Contact**: Intro and contact lists pulled from individual MDX entries.
 - **Animations**: GSAP-driven scroll effects and intersection reveals.
+- **404**: The digits progressively downsample their region of the live background at the display's frame cadence, avoiding colour jumps from single-step downscaling. The visible glyph edge aligns with the page content. Reduced motion uses a static rendering.
 
 ## Content Management
 

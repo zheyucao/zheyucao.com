@@ -1,0 +1,234 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Button from "../components/common/Button.astro";
+
+---
+
+<Layout title="404" description="Page not found" showIndicatorOverride={false}>
+  <section class="nf px-[10%] py-16 min-h-[70vh] flex flex-col justify-center">
+    <p class="nf-code page-load-initial-state" aria-hidden="true">
+      <span class="nf-code-text" id="nf-code-text">404<canvas id="nf-code-canvas"></canvas></span>
+    </p>
+    <h1 class="nf-title page-load-initial-state">
+      Oops, nothing here.
+    </h1>
+    <p class="nf-desc page-load-initial-state">
+      The page you were looking for was not found. It may have moved, or the link may be out of date.
+      You can go back or start from the homepage.
+    </p>
+    <nav class="nf-links page-load-initial-state" aria-label="Recovery options">
+      <Button href="/" text="Go back" icon="ri:arrow-left-line" noMargin data-back />
+      <Button href="/" text="Home" icon="ri:home-4-line" noMargin />
+    </nav>
+  </section>
+</Layout>
+
+<script>
+  import { onPageLifecycle } from "../lib/utils/pageLifecycle";
+
+  // Keep the glyph mask crisp while sampling a soft window onto the background.
+  // Downsample the glyph's region in steps of at most 2×: a single large reduction
+  // samples isolated source pixels, making moving colour boundaries visibly jump.
+  onPageLifecycle("not-found-mask", {
+    onLoad: () => {
+      const host = document.getElementById("nf-code-text");
+      const canvas = document.getElementById("nf-code-canvas") as HTMLCanvasElement | null;
+      const ctx = canvas?.getContext("2d");
+      if (!host || !canvas || !ctx) return;
+
+      const SMALL_W = 24;
+      const COLOR_W = 48;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const layers: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D }[] = [];
+
+      let rect = host.getBoundingClientRect();
+      let raf = 0;
+      let stopped = false;
+
+      const buildMask = () => {
+        const dpr = window.devicePixelRatio || 1;
+        const style = getComputedStyle(host);
+        const w = Math.round(host.offsetWidth * dpr);
+        const h = Math.round(host.offsetHeight * dpr);
+        const mask = document.createElement("canvas");
+        mask.width = w;
+        mask.height = h;
+        const mctx = mask.getContext("2d");
+        if (!mctx) return;
+        mctx.font = `${style.fontWeight} ${parseFloat(style.fontSize) * dpr}px ${style.fontFamily}`;
+        mctx.letterSpacing = `${parseFloat(style.letterSpacing) * dpr}px`;
+        mctx.textAlign = "left";
+        mctx.textBaseline = "middle";
+        // Align visible ink, not the font's advance box or the mask's centre.
+        mctx.fillText("404", mctx.measureText("404").actualBoundingBoxLeft, h / 2);
+        const url = `url(${mask.toDataURL()})`;
+        canvas.style.maskImage = url;
+        canvas.style.setProperty("-webkit-mask-image", url);
+
+        // Preserve the original broad colour gradients without downsampling the
+        // entire viewport. Allocate the sampling pyramid only when size changes.
+        canvas.width = COLOR_W;
+        canvas.height = Math.max(1, Math.round((COLOR_W * h) / w));
+        ctx.globalCompositeOperation = "copy";
+        const sampleWidth = Math.max(1, Math.round((SMALL_W * host.offsetWidth) / window.innerWidth));
+        layers.length = 0;
+        let width = w;
+        do {
+          width = Math.max(sampleWidth, Math.ceil(width / 2));
+          const layer = document.createElement("canvas");
+          layer.width = width;
+          layer.height = Math.max(1, Math.round((width * h) / w));
+          const layerCtx = layer.getContext("2d");
+          if (!layerCtx) return;
+          layerCtx.globalCompositeOperation = "copy";
+          layers.push({ canvas: layer, ctx: layerCtx });
+        } while (width > sampleWidth);
+        rect = host.getBoundingClientRect();
+      };
+
+      const draw = () => {
+        const bg = document.getElementById("dynamic-background-canvas") as HTMLCanvasElement | null;
+        if (!bg || !bg.width || !layers.length) return;
+        const kx = bg.width / window.innerWidth;
+        const ky = bg.height / window.innerHeight;
+        const first = layers[0];
+        first.ctx.drawImage(
+          bg,
+          rect.left * kx,
+          rect.top * ky,
+          rect.width * kx,
+          rect.height * ky,
+          0,
+          0,
+          first.canvas.width,
+          first.canvas.height
+        );
+        for (let i = 1; i < layers.length; i++) {
+          const layer = layers[i];
+          layer.ctx.drawImage(layers[i - 1].canvas, 0, 0, layer.canvas.width, layer.canvas.height);
+        }
+        ctx.drawImage(layers[layers.length - 1].canvas, 0, 0, canvas.width, canvas.height);
+      };
+
+      const loop = () => {
+        if (stopped) return;
+        raf = requestAnimationFrame(loop);
+        // Follow the display cadence; a separate cap skips background frames.
+        if (!document.hidden) draw();
+      };
+
+      const updateRect = () => {
+        rect = host.getBoundingClientRect();
+        if (reduceMotion) draw();
+      };
+      const onResize = () => {
+        buildMask();
+        if (reduceMotion) draw();
+      };
+
+      document.fonts.ready.then(() => {
+        if (stopped) return;
+        buildMask();
+        window.addEventListener("resize", onResize);
+        window.addEventListener("scroll", updateRect, { passive: true });
+        if (reduceMotion) draw();
+        else raf = requestAnimationFrame(loop);
+      });
+
+      return () => {
+        stopped = true;
+        cancelAnimationFrame(raf);
+        window.removeEventListener("resize", onResize);
+        window.removeEventListener("scroll", updateRect);
+      };
+    },
+  });
+</script>
+
+<script>
+  import { onPageLifecycle } from "../lib/utils/pageLifecycle";
+
+  onPageLifecycle("not-found-back", {
+    onLoad: () => {
+      const back = document.querySelector<HTMLAnchorElement>("[data-back]");
+      if (!back) return;
+      const onClick = (e: MouseEvent) => {
+        const sameOrigin = document.referrer.startsWith(location.origin);
+        if (sameOrigin && history.length > 1) {
+          e.preventDefault();
+          history.back();
+        }
+      };
+      back.addEventListener("click", onClick);
+      return () => back.removeEventListener("click", onClick);
+    },
+  });
+</script>
+
+<style>
+  .nf-code {
+    font-family: var(--font-family-serif);
+    font-size: clamp(7rem, 4.5rem + 16vw, 16rem);
+    font-weight: 600;
+    line-height: 1;
+    margin: 0 0 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  .nf-code-text {
+    position: relative;
+    display: inline-block;
+    padding: 0.06em 0.05em 0.06em 0;
+    color: transparent; /* real text only reserves space; the canvas paints it */
+  }
+  #nf-code-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    image-rendering: auto;
+  }
+  .nf-title {
+    font-size: clamp(1.6rem, 1.4rem + 1.2vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 0 0 1rem;
+    color: var(--text-color);
+  }
+  .nf-desc {
+    max-width: 36rem;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+    margin: 0 0 2rem;
+  }
+  .nf-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .nf-code.page-load-initial-state {
+    animation: pageLoadAnimate 0.8s ease-out 0s forwards;
+  }
+  .nf-title.page-load-initial-state {
+    animation: pageLoadAnimate 0.8s ease-out 0.1s forwards;
+  }
+  .nf-desc.page-load-initial-state {
+    animation: pageLoadAnimate 0.8s ease-out 0.2s forwards;
+  }
+  .nf-links.page-load-initial-state {
+    animation: pageLoadAnimate 0.8s ease-out 0.3s forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-load-initial-state {
+      animation: none !important;
+      opacity: 1 !important;
+      filter: none !important;
+      transform: none !important;
+    }
+  }
+</style>
