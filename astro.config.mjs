@@ -13,10 +13,13 @@ import UnoCSS from "@unocss/astro";
 const RESUME_PDF = "https://assets.zheyucao.com/ZheyuCao_Resume_zh-cn.pdf";
 
 /**
- * Single source of truth for short links.
- * `/pdf` and `/resume.pdf` both point at the hosted résumé PDF.
+ * Single source of truth for short links that point at the hosted résumé PDF.
+ * `/resume/pdf` is the canonical path (matches the extensionless `/resume` route);
+ * `/pdf` is the short form and `/resume.pdf` predates it, kept so already-shared
+ * links keep working.
  */
 const redirects = {
+  "/resume/pdf": RESUME_PDF,
   "/pdf": RESUME_PDF,
   "/resume.pdf": RESUME_PDF,
 };
@@ -34,7 +37,12 @@ const cloudflareRedirects = () => ({
   hooks: {
     "astro:build:done": async ({ dir }) => {
       const body = Object.entries(redirects)
-        .map(([from, to]) => `${from} ${to} 301`)
+        // Cloudflare matches `_redirects` patterns exactly, so `/pdf` would miss
+        // `/pdf/` and fall through to the meta-refresh fallback page (200).
+        .flatMap(([from, to]) => [
+          `${from} ${to} 301`,
+          `${from.replace(/\/$/, "")}/ ${to} 301`,
+        ])
         .join("\n");
       await writeFile(
         fileURLToPath(new URL("_redirects", dir)),
