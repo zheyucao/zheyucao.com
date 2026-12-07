@@ -72,6 +72,10 @@
     opacity: var(--dynamic-bg-opacity);
   }
 
+  :global(html.dark) #dynamic-background-container {
+    mix-blend-mode: screen;
+  }
+
   /* Medium screens (e.g., tablets) */
   @media (min-width: 768px) {
     #dynamic-background-container {
