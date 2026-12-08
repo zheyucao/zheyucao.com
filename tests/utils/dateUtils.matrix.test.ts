@@ -86,8 +86,6 @@ describe("dateUtils matrix coverage", () => {
 
   describe("formatDate passthrough and edge behavior", () => {
     const cases = [
-      ["2024", "January 2024"],
-      ["1999", "January 1999"],
       ["present", "Present"],
       ["PRESENT", "Present"],
       ["Present", "Present"],
@@ -111,8 +109,6 @@ describe("dateUtils matrix coverage", () => {
       ["2024-01", "2024-01", "January 2024"],
       ["2024-01", "2024-02", "January 2024 – February 2024"],
       ["2024-01", "present", "January 2024 – Present"],
-      ["2024", "present", "January 2024 – Present"],
-      ["2024", "2025", "January 2024 – January 2025"],
       ["invalid", "2024-01", "invalid – January 2024"],
       ["2024-01", "invalid", "January 2024 – invalid"],
     ] as const;
@@ -121,6 +117,21 @@ describe("dateUtils matrix coverage", () => {
       it(`formats range (${String(start)}, ${String(end)})`, () => {
         expect(formatDateRange(start, end)).toBe(expected);
       });
+    });
+  });
+  describe("date precision", () => {
+    it("does not invent a month for a year-only date", () => {
+      expect(formatDate("2026")).toBe("2026");
+    });
+
+    it.each([
+      ["2023", "2026", "2023 – 2026"],
+      ["2024", "2026-09", "2024 – September 2026"],
+      ["2024-09", "2026", "September 2024 – 2026"],
+      ["2026", "present", "2026 – Present"],
+      ["2026", "2026", "2026"],
+    ])("preserves precision for %s to %s", (start, end, expected) => {
+      expect(formatDateRange(start, end)).toBe(expected);
     });
   });
 });

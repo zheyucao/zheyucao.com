@@ -37,11 +37,12 @@ export function parseDate(dateStr: string): number {
 }
 
 /**
- * Formats a date string (YYYY-MM or YYYY) into "Month Year" (e.g., "January 2024").
+ * Formats month-level dates as "Month Year" and preserves year-only precision.
  * Returns the original string if it doesn't match the expected format.
  */
 export function formatDate(dateStr: string): string {
   if (!dateStr) return "";
+  if (YEAR_PATTERN.test(dateStr)) return dateStr;
 
   // Handle "Present" case
   if (PRESENT_PATTERN.test(dateStr)) {
@@ -62,6 +63,7 @@ export function formatDate(dateStr: string): string {
  * - ("2024-11", "present") → "November 2024 – Present"
  * - ("2024-09", "2024-11") → "September 2024 – November 2024"
  * - ("2024-09", "2024-09") → "September 2024" (same month)
+ * - ("2024", "present") → "2024 – Present"
  */
 export function formatDateRange(startDate?: string, endDate?: string): string {
   if (!startDate) return "";

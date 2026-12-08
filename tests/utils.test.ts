@@ -38,10 +38,6 @@ describe("dateUtils", () => {
       expect(formatDate("2024-12")).toBe("December 2024");
     });
 
-    it("should format YYYY to Month Year (defaults to January)", () => {
-      expect(formatDate("2024")).toBe("January 2024");
-    });
-
     it("should handle 'present' case-insensitively", () => {
       expect(formatDate("present")).toBe("Present");
       expect(formatDate("Present")).toBe("Present");
