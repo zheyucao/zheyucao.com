@@ -10,7 +10,7 @@ import mdx from "@astrojs/mdx";
 
 import UnoCSS from "@unocss/astro";
 
-const RESUME_PDF = "https://assets.zheyucao.com/ZheyuCao_Resume_zh-cn.pdf";
+const RESUME_PDF = "https://assets.zheyucao.com/ZheyuCao_Resume_zh-cn.pdf?v=20261210";
 
 /**
  * Single source of truth for short links that point at the hosted résumé PDF.

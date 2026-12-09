@@ -3,7 +3,7 @@
 ## 范围与依据
 
 - 核对首页、Projects、Résumé、Timeline、Contact、404，以及 PDF 下载入口和共用页脚。
-- 事实依据：[当前中文 PDF 简历](https://assets.zheyucao.com/ZheyuCao_Resume_zh-cn.pdf)。另用保留版面的 PDF 文本确认了竞赛月份与各行对应关系。
+- 事实依据：[当前中文 PDF 简历](https://assets.zheyucao.com/ZheyuCao_Resume_zh-cn.pdf?v=20261210)。另用保留版面的 PDF 文本确认了竞赛月份与各行对应关系。
 - 网站技术栈与托管信息依据 `package.json`、`astro.config.mjs`；不是从个人简历推断。
 - PDF 是精选内容，不是完整清单。没有因 PDF 未收录而删除网站上的项目、奖项、兴趣、账户或额外团队贡献。
 - 论文测试页及其相关组件不纳入本次主站提交和部署；README 未改。本报告记录内容变更与验证依据，具体提交和部署结果另行报告。
@@ -51,7 +51,7 @@ Angine Sans、个人网站项目、uniOS 的双人图形子系统、渲染和窗
 | uniOS 功能说明 | `Bootloader, Paging, Process Scheduling, Syscalls, etc.` | 明确列出 bootloader development、interrupt handling、paging、process scheduling、system calls | 补充 PDF 中的中断处理，并统一正文技术术语写法。 |
 | 网站技术栈 | 没有列 UnoCSS；托管写作 `Github Pages` | 补充 UnoCSS，托管改为 Cloudflare Pages | 当前依赖含 UnoCSS，Astro 配置包含 Cloudflare Pages 的重定向集成；旧托管说明已过期。 |
 | 科研邮箱 | 只有 `hi@zheyucao.com` | 增加 `zheyu@zheyucao.com`，同时保留 `hi@zheyucao.com` | 对齐 PDF 使用的邮箱，但不据此认定原邮箱失效。 |
-| 在投论文 | 原 Publications 仅有 Panel2Protocol | 已按前一轮要求加入 PanelSims，列完整标题和五位作者，标注 `Submitted to CVPR 2027` | PDF 明确列为在投，不写成录用，不虚构投稿日期或论文链接。 |
+| 在投内容匿名保护 | 曾公开展示尚在评审中的研究 | 已从网页简历、时间线、公开 PDF 及本报告移除相关标题、作者和投稿信息 | 按本人要求避免双盲评审期间的身份关联；已发表论文保留。 |
 
 本科成绩、CET-4、其他奖项、创新训练项目、语言学兴趣、JavaScript、Web 技术及其他原有内容保留。Panel2Protocol 的已有完整期刊信息及 DOI 保留，不因 PDF 仅写期刊名而删减。
 
@@ -69,9 +69,8 @@ Angine Sans、个人网站项目、uniOS 的双人图形子系统、渲染和窗
 | 2024.05 机器人大赛 | 仅写国家级一等奖 | 补充 UAV Challenge 的技术选型、无人机控制、视觉算法职责 | 来自 PDF 的对应项目描述。 |
 | 2023.10 机器人大赛 | 仅写国家级二等奖 | 补充先进视觉 3D 识别项目中的 Qt 应用、相机 SDK、模型微调、识别策略 | 来自 PDF 的对应项目描述。 |
 | 硕士入学与近期动态 | 原缺少硕士入学事件；TeleAI 和毕业荣誉已在上一轮更新 | 硕士入学保留为非精选事件；既有 TeleAI 完整日期、毕业荣誉、论文发表和国家奖学金保持一致 | 补齐经历，但不让普通入学动态替代重要首页成果。 |
-| PanelSims 在投动态 | 只有 Résumé 的 Publications 条目，Timeline 未收录 | 新增 `November 2026 — PanelSims submitted to CVPR 2027`，非首页精选，列完整标题及作者 | 起初按年份记录；本人随后明确投稿月份为 11 月，现按确认信息更新为 `2026-11`，不将投稿写成录用。 |
 
-PanelSims 投稿日期按本人确认更新为 `2026-11`。其他 PDF 未列出的历史记录保留。
+其他 PDF 未列出的历史记录保留。
 
 ## 5. Contact 与共用页脚
 
@@ -80,14 +79,14 @@ PanelSims 投稿日期按本人确认更新为 `2026-11`。其他 PDF 未列出�
 | Contact 科研邮箱 | 页面没有 `zheyu@zheyucao.com`，已有 `hi@zheyucao.com` 和 `me@angine.tech` | 新增 Research email：`zheyu@zheyucao.com`；原邮箱、GitHub 账户和 WeChat 保留 | PDF 提供了明确的科研联系地址，但不能据此认定旧邮箱或旧账户已失效。新增项不增加首页及页脚邮箱图标。 |
 | 共用页脚身份 | `Currently a senior undergraduate student at Northwestern Polytechnical University, learning Computer Science and AI.` | `A master’s student in Intelligent Science and Engineering at Northwestern Polytechnical University, researching multimodal large language models.` | 所有页面共用的本科身份已过期；当前方向按最新说明聚焦 MLLM，历史实习和论文中的具身方向不删除。 |
 
-## 6. 检查后不需要修改的入口
+## 6. 入口与关联文件检查
 
 | 页面或入口 | 检查结果 | 处理 |
 | --- | --- | --- |
 | 404 | 原说明文字及 Go back / Home 入口有效，没有个人经历的过期事实 | 不修改 404 的正文、动画或布局；只随共用页脚更新身份。 |
 | Résumé 的 PDF 按钮 | 指向当前中文 PDF | 保留。 |
 | `/pdf`、`/resume/pdf`、`/resume.pdf` | 线上实际请求均返回 301，并指向当前 PDF 地址 | 保留。 |
-| PDF 文件 | 已成功下载并提取版面文本 | 不修改 PDF。 |
+| PDF 文件 | 关联公开文件也包含在投信息 | 已在原地址替换为移除在投区块的版本；真正删除对应文字而非仅视觉遮挡，其他文字及已发表论文保留；下载链接与短链接增加版本参数，避免继续命中旧缓存。 |
 
 ## 7. 验证记录
 
@@ -109,4 +108,4 @@ PanelSims 投稿日期按本人确认更新为 `2026-11`。其他 PDF 未列出�
 | 日期回归覆盖 | 旧用例把年份补成 January 的行为写死 | 删除这些旧断言，新增六项覆盖年份、混合精度、同年区间与 Present 的回归用例 | 修复前六项失败，修复后通过，避免重新引入虚假的月份精度。 |
 | 筛选测试中的实现断言 | 某旧用例只断言 requestAnimationFrame / cancelAnimationFrame 的调用次数，全量测试中失败 | 删除这个实现计数用例及其无用清理钩子；保留筛选可见性与末项标记的行为用例，未修改筛选生产逻辑 | 不将内部调度次数作为产品契约；另在真实浏览器中验证了连续切换后最终选择生效。 |
 
-实际浏览 Timeline 的 Publications 分类，确认 PanelSims 状态为 submitted、完整作者显示正常，手机无横向溢出；后续按本人确认将日期从年份 `2026` 更新为 `November 2026`。首页仍保留原四条精选，不加入这条在投动态。
+已移除在投论文动态。首页仍保留原四条精选，国家奖学金继续展示，已发表论文不受影响。
