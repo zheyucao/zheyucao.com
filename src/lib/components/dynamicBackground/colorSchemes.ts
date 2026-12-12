@@ -50,23 +50,27 @@ export function pickInitialColors(numBlobs: number, config: ColorModeConfig): st
     );
   }
 
-  // Fallback to OKLCH automatic generation
-  // 1. Decide on the number of distinct color families
-  const familyCount = config.forceMonochrome ? 1 : Math.random() > 0.5 ? 1 : 2;
+  const familyCount = config.forceMonochrome
+    ? 1
+    : (config.familyCount ?? (Math.random() > 0.5 ? 1 : 2));
 
-  // 2. Select Harmony Scheme (if restricted)
   let selectedHarmonyScheme = undefined;
   if (config.harmonySchemes && config.harmonySchemes.length > 0) {
     selectedHarmonyScheme =
       config.harmonySchemes[Math.floor(Math.random() * config.harmonySchemes.length)];
   }
 
-  // 3. Generate the base colors for these families
+  const baseHue =
+    config.baseHue ??
+    (config.baseHueRange
+      ? config.baseHueRange[0] + Math.random() * (config.baseHueRange[1] - config.baseHueRange[0])
+      : undefined);
+
   const baseFamilies = generateHarmoniousPaletteColors(familyCount, {
     lightness: config.preset?.lightness,
     chroma: config.preset?.chroma,
     scheme: selectedHarmonyScheme,
-    baseHue: config.baseHue, // Use fixed base hue if provided
+    baseHue,
   });
 
   // 4. Generate individual blob colors

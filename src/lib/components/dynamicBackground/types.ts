@@ -59,13 +59,15 @@ export interface ColorModeConfig {
   customPalette?: string[];
 
   // For automatic strategy:
-  harmonySchemes?: HarmonyScheme[]; // Allowed schemes (e.g. ["analogous", "warm"])
-  baseHue?: number; // Fixed base hue (0-360) for generation
+  harmonySchemes?: HarmonyScheme[];
+  baseHue?: number;
+  baseHueRange?: readonly [number, number];
+  familyCount?: number;
   preset?: {
     lightness: number;
     chroma: number;
   };
-  forceMonochrome?: boolean; // If true, forces single color family
+  forceMonochrome?: boolean;
 }
 
 export interface DynamicBackgroundConfig {

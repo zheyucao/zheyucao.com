@@ -283,7 +283,7 @@ export const OKLCH_PRESETS = {
   LIGHT: { lightness: 0.85, chroma: 0.14 },
 
   // Deep, rich colors for dark backgrounds (avoids muddy look)
-  DARK: { lightness: 0.3, chroma: 0.14 },
+  DARK: { lightness: 0.36, chroma: 0.2 },
 };
 
 // Available harmony schemes with weights for random selection

@@ -4,7 +4,12 @@ import { pickInitialColors } from "./dynamicBackground/colorSchemes";
 import { buildPathFromPoints, createBlobPoints } from "./dynamicBackground/geometry";
 import { hexToHsl, random } from "./dynamicBackground/utils";
 import { hexToOklch, oklchToHex } from "./dynamicBackground/oklchColors";
-import type { BlobShape, DynamicBackgroundConfig, Vector } from "./dynamicBackground/types";
+import type {
+  BlobShape,
+  DynamicBackgroundConfig,
+  OKLCHColor,
+  Vector,
+} from "./dynamicBackground/types";
 
 export class DynamicBackgroundManager {
   private container: HTMLElement;
@@ -28,6 +33,9 @@ export class DynamicBackgroundManager {
   private prefersReducedMotion = false;
   private cleanupListeners: () => void = () => {};
   private forceStaticMode = false;
+  private readonly themeTransitionTargets = new Map<number, OKLCHColor>();
+  private themeTransitionStart = 0;
+  private themeTransitionDuration = 500;
   private dpr = 1;
 
   constructor(containerId: string, canvasId: string) {
@@ -104,13 +112,8 @@ export class DynamicBackgroundManager {
     this.themeObserver = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
         if (mutation.type === "attributes" && mutation.attributeName === "class") {
-          // Theme changed, regenerate blobs with new colors
-          // We can just call initBlobs() which clears and repopulates this.blobs
-          this.initBlobs();
-          if (this.config.numBlobs === 3) {
-            // If in static mode, redraw immediately
-            this.drawFrame();
-          }
+          this.startThemeTransition();
+          if (this.config.numBlobs === 3) this.drawFrame();
         }
       });
     });
@@ -119,6 +122,32 @@ export class DynamicBackgroundManager {
       attributes: true,
       attributeFilter: ["class"],
     });
+  }
+  private startThemeTransition() {
+    const colorConfig = this.isDarkMode() ? this.config.colors.dark : this.config.colors.light;
+    const targetColors = pickInitialColors(this.config.numBlobs, colorConfig);
+    this.themeTransitionTargets.clear();
+    this.blobs.forEach((blob, index) => {
+      this.themeTransitionTargets.set(
+        blob.id,
+        hexToOklch(targetColors[index % targetColors.length])
+      );
+    });
+
+    if (this.prefersReducedMotion || this.forceStaticMode) {
+      this.themeTransitionTargets.forEach((target, id) => {
+        const blob = this.blobs.find((item) => item.id === id);
+        if (!blob) return;
+        blob.oklch = { ...target };
+        blob.color = oklchToHex(blob.oklch);
+      });
+      this.themeTransitionTargets.clear();
+      this.drawFrame();
+      return;
+    }
+
+    this.themeTransitionStart = performance.now();
+    this.themeTransitionDuration = 500;
   }
 
   private setupIntersectionObserver() {
@@ -229,12 +258,18 @@ export class DynamicBackgroundManager {
   }
 
   private updateBlob(blob: BlobShape, containerWidth: number, containerHeight: number) {
-    blob.deformationTime += 1;
-
-    // Smooth color shifting using OKLCH
-    // Increment hue slightly each frame (approx 0.1 deg/frame ~ 6 deg/sec)
-    blob.oklch.h = (blob.oklch.h + 0.1) % 360;
-    // Update the render color
+    const target = this.themeTransitionTargets.get(blob.id);
+    if (target) {
+      const progress = Math.min(
+        1,
+        (performance.now() - this.themeTransitionStart) / this.themeTransitionDuration
+      );
+      const hueDelta = ((target.h - blob.oklch.h + 540) % 360) - 180;
+      blob.oklch.l += (target.l - blob.oklch.l) * progress;
+      blob.oklch.c += (target.c - blob.oklch.c) * progress;
+      blob.oklch.h = (blob.oklch.h + hueDelta * progress + 360) % 360;
+      if (progress >= 1) this.themeTransitionTargets.delete(blob.id);
+    }
     blob.color = oklchToHex(blob.oklch);
 
     blob.position.x += blob.velocity.x;

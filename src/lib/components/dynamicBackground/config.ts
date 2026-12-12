@@ -42,25 +42,18 @@ export function createConfig(isMobileDevice: boolean): DynamicBackgroundConfig {
     // Configure separate color behaviors for Light and Dark modes.
     colors: {
       light: {
-        // Strategy: "oklch-automatic" (Generative) or "manual-curated" (Fixed lists)
         strategy: "oklch-automatic",
-        // Base Lightness (0-1) and Chroma (0-0.4) for generative colors
         preset: OKLCH_PRESETS.LIGHT,
-
-        // Options for Automatic Strategy:
-        // harmonySchemes: ["warm"], // Restrict to specific harmonies (e.g. "warm", "cool", "analogous")
-        // baseHue: 180, // Force a specific base hue (0-360)
-
-        // Options for Manual Strategy:
-        // curatedSchemes: ["blues"], // Choose specific categories from predefined lists
-        // customPalette: ["#FF0000", "#00FF00"], // Use exactly these hex colors
+        familyCount: 2,
+        harmonySchemes: ["analogous", "split-complementary"],
       },
       dark: {
         strategy: "oklch-automatic",
         preset: OKLCH_PRESETS.DARK,
-        // Force all blobs to belong to a single randomly chosen color family (Monochromatic)
-        // This creates a cleaner, more cohesive look in dark mode
-        forceMonochrome: true,
+        familyCount: 2,
+        harmonySchemes: ["analogous"],
+        // Includes purple and rose; family offsets and variation stay outside muddy warm hues.
+        baseHueRange: [195, 355],
       },
     },
   };
